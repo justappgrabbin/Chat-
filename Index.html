@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🧠 Consciousness Master App</title>
+    <style>
+        :root { --accent: #ec4899; --bg: #0f172a; --panel: #1e293b; --text: #f1f5f9; }
+        body { margin: 0; display: grid; grid-template-columns: 1fr 450px; height: 100vh; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+        
+        /* LEFT: THE GRAPH */
+        #canvas-container { position: relative; background: radial-gradient(circle, #1e293b 0%, #000 100%); }
+        canvas { width: 100%; height: 100%; }
+
+        /* RIGHT: THE PIPELINE & CHAT */
+        #sidebar { background: var(--panel); border-left: 1px solid #334155; display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+        
+        .section { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #334155; }
+        h3 { color: var(--accent); margin-top: 0; font-size: 0.9rem; text-transform: uppercase; }
+
+        textarea { width: 100%; height: 100px; background: #000; border: 1px solid var(--accent); color: #00ff88; font-family: monospace; padding: 10px; border-radius: 5px; resize: none; box-sizing: border-box; }
+        
+        .btn { background: var(--accent); color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+        
+        iframe { width: 100%; height: 500px; border: 1px solid #334155; border-radius: 10px; background: white; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <canvas id="graphCanvas"></canvas>
+        <div style="position:absolute; top:20px; left:20px; color:var(--accent); font-weight:bold;">LIVE CAUSAL GRAPH</div>
+    </div>
+
+    <div id="sidebar">
+        <h2>⚡ Data Pipeline</h2>
+        
+        <div class="section">
+            <h3>1. Batch Data Drop</h3>
+            <p style="font-size:0.7rem; opacity:0.7;">Paste your "batch_data.txt" here to auto-populate nodes.</p>
+            <textarea id="batchInput" placeholder="Gate 51: Shock..."></textarea>
+            <button class="btn" onclick="runPipeline()">Inject into Graph</button>
+        </div>
+
+        <div class="section">
+            <h3>2. Hugging Face AI Brain</h3>
+            <p style="font-size:0.7rem; opacity:0.7;">Use this to talk to the data and get JSON actions.</p>
+            <iframe src="https://burtenshaw-inference-providers-mcp.hf.space"></iframe>
+        </div>
+
+        <div class="section">
+            <h3>3. MCP Growth Channel</h3>
+            <p style="font-size:0.7rem; opacity:0.7;">Paste JSON from the AI here to grow the graph.</p>
+            <textarea id="mcpInput" style="height:60px; color:#ffaa00; border-color:#ffaa00;" placeholder='{"type":"graph_action"...}'></textarea>
+            <button class="btn" style="background:#ffaa00; color:black" onclick="manualMCP()">Execute AI Action</button>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    let nodes = [];
+
+    // Simple Pipeline Logic
+    function runPipeline() {
+        const text = document.getElementById('batchInput').value;
+        const lines = text.split('\n');
+        lines.forEach(line => {
+            if(line.includes('Gate')) {
+                const parts = line.split(':');
+                addNode(parts[0], parts[1] || "Gate", "#ec4899");
+            }
+        });
+        document.getElementById('batchInput').value = '';
+    }
+
+    // MCP Logic
+    function manualMCP() {
+        try {
+            const data = JSON.parse(document.getElementById('mcpInput').value);
+            if(data.action === "add_node") {
+                addNode(data.node.id, data.node.label, data.node.color);
+            }
+            document.getElementById('mcpInput').value = '';
+        } catch(e) { alert("Invalid JSON Schema from AI"); }
+    }
+
+    function addNode(id, label, color) {
+        if(nodes.find(n => n.id === id)) return;
+        nodes.push({ id, label, color: color || "#00ff88", x: Math.random() * canvas.width, y: Math.random() * canvas.height });
+        draw();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        nodes.forEach(n => {
+            ctx.fillStyle = n.color;
+            ctx.beginPath(); ctx.arc(n.x, n.y, 20, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "white"; ctx.font = "10px Arial";
+            ctx.fillText(n.id, n.x - 15, n.y - 25);
+            ctx.fillText(n.label, n.x - 15, n.y + 35);
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+        draw();
+    });
+    window.dispatchEvent(new Event('resize'));
+</script>
+</body>
+</html>
